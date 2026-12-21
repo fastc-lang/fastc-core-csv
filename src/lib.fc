@@ -1,0 +1,25 @@
+// fastc-core-csv: RFC 4180 CSV reader and writer.
+//
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod csv` in the fastC compiler's built-in prelude (since fastC 1.5),
+// which every fastC program can already use as `use csv::...;` with no
+// dependency. This package exposes that surface under its own module
+// name so it can be added with `fastc add`, pinned by commit and sha256,
+// and checked in CI against each fastC release. Moving the
+// implementation into this repository is tracked in fastc-lang/fastC#65.
+//
+// The types `CsvReader`, `CsvError` and `CsvErrorKind` are prelude
+// types, usable by name without an import.
+//
+//   fastc add https://github.com/fastc-lang/fastc-core-csv --name fastc_core_csv
+//
+//   mod fastc_core_csv;
+//   use fastc_core_csv::<name>;
+
+pub use csv::parse_line;
+pub use csv::reader;
+pub use csv::next_record;
+pub use csv::write_record;
+pub use csv::release_record;
+pub use csv::release_reader;
+pub use csv::error_message;

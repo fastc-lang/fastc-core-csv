@@ -1,0 +1,52 @@
+// fastc-core-csv smoke test. Reads two records (one quoted, holding a comma),
+// writes them back with `;` (no quotes needed now), prints that and exits 0.
+
+mod fastc_core_csv;
+
+use fastc_core_csv::parse_line;
+use fastc_core_csv::reader;
+use fastc_core_csv::next_record;
+use fastc_core_csv::write_record;
+use fastc_core_csv::release_record;
+use fastc_core_csv::release_reader;
+use fastc_core_csv::error_message;
+
+fn main() -> i32 {
+    let text: Str = str::from_cstr(cstr("item,qty\r\n\"nuts, hex\",30\r\n"));
+    let r: CsvReader = reader(addr(text), cast(u8, 44));
+    str::dispose(addrm(text));
+    let out: Str = str::make();
+    let rows: i32 = 0;
+    let going: bool = true;
+    while (going) {
+        if let some(next) = next_record(addrm(r)) {
+            if let ok(rec) = next {
+                write_record(addrm(out), addr(rec), cast(u8, 59));
+                release_record(addrm(rec));
+                rows = (rows + 1);
+            } else err(e) {
+                io::eprintln(error_message(e.kind));
+                going = false;
+            }
+        } else {
+            going = false;
+        }
+    }
+    release_reader(addrm(r));
+    io::print_str(addr(out));
+    let want: Str = str::from_cstr(cstr("item;qty\r\nnuts, hex;30\r\n"));
+    let same: bool = str::eq(addr(out), addr(want));
+    str::dispose(addrm(want));
+    str::dispose(addrm(out));
+    // A malformed record: the error says where (line 1, column 6).
+    let bad: Str = str::from_cstr(cstr("a,\"b\"c"));
+    let bad_ok: bool = false;
+    if let err(e) = parse_line(addr(bad), cast(u8, 44)) {
+        bad_ok = ((e.line == cast(usize, 1)) && (e.column == cast(usize, 6)));
+    }
+    str::dispose(addrm(bad));
+    if (same && ((rows == 2) && bad_ok)) {
+        return 0;
+    }
+    return 1;
+}
