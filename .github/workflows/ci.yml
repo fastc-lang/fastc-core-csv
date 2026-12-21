@@ -115,6 +115,10 @@ jobs:
         run: |
           set -euo pipefail
           rev=$(git rev-parse HEAD)
+          # `fastc add` clones this checkout, and the clone only gets its
+          # branches. On a pull request HEAD is a detached merge commit
+          # that no branch points at, so point one at it.
+          git branch -f ci-under-test "$rev"
           cd "$RUNNER_TEMP"
           fastc new consumer
           cd consumer
