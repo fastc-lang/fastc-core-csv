@@ -40,11 +40,6 @@ jobs:
         fastc: [release, main]
     name: build (${{ matrix.os }}, fastC ${{ matrix.fastc }})
     runs-on: ${{ matrix.os }}
-    # `mod csv` is in the fastC prelude since 1.5, and no fastC release
-    # has it yet, so the `release` leg is allowed to fail until fastC 1.5
-    # is released. TODO: remove this `continue-on-error` line once fastC
-    # 1.5 is released, so the `release` leg gates like the `main` leg.
-    continue-on-error: ${{ matrix.fastc == 'release' }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:

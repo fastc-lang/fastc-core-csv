@@ -1,8 +1,6 @@
 # fastc-core-csv
 
 > **Status: shipped in the fastC prelude; this package is a facade over it.** The implementation is `mod csv` in the fastC compiler's built-in prelude (since fastC 1.5), so every fastC program built with fastC 1.5 or later can already `use csv::...;` with no dependency. `src/lib.fc` re-exports that surface so the package can be added with `fastc add`, pinned by commit and sha256, and imported under its own name. It has no implementation of its own; moving the code into this repository is tracked in [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65). CI builds and runs the example against the latest fastC release and against fastC main (built from source) on every push and weekly.
->
-> *fastC 1.5 is not released yet.* Until it is, only fastC main (built from source) has `mod csv`, so this package does not build with any released fastC, and the CI job against the latest release is allowed to fail (`continue-on-error`). That exception is removed once fastC 1.5 is released.
 
 RFC 4180 CSV reader and writer for [fastC](https://github.com/fastc-lang/fastC).
 
@@ -122,7 +120,6 @@ fn main() -> i32 {
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) fails if `src/lib.fc` has no code or no public items, installs fastC (the latest release, cosign-verified as in the fastC install docs, and in a second job fastC main built from source), type-checks and format-checks `src/lib.fc`, then creates a project with `fastc new`, adds this repository with `fastc add` at the commit under test, and runs `examples/smoke.fc`. It runs on Linux and macOS, on every push and pull request and weekly, so a change to the prelude surface breaks this build on fastC main before it ships in a release.
 
-Until fastC 1.5 is released, the job against the latest release is expected to fail (no released fastC has `mod csv`) and is marked `continue-on-error`, so only the fastC main job gates. Once fastC 1.5 is released, the `continue-on-error` line is removed and both jobs gate.
 
 ## License
 
