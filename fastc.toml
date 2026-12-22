@@ -1,7 +1,0 @@
-[package]
-name = "fastc-core-csv"
-version = "0.2.0"
-type = "library"
-# csv is in the fastC prelude since 1.5. Tested against the latest
-# release and fastC main in CI; 1.5 is the oldest supported.
-fastc = ">=1.5"
